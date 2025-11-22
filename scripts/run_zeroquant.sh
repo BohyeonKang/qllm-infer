@@ -3,7 +3,12 @@
 export HF_HOME=/raid/hf_cache
 export HF_DATASETS_TRUST_REMOTE_CODE=1
 
+mkdir -p logs
+mkdir -p cache
+
 DEVICES=$1
+NUM_GPUS=$(echo $DEVICES | tr -cd ',' | wc -c)
+NUM_GPUS=$((NUM_GPUS + 1))
 model_path=$2
 cache_dir='./cache'
 tasks=none
@@ -40,11 +45,11 @@ gptq_static_groups=false
 # ZeroQuant
 zeroquant=true
 zeroquant_lkd=true
-# zeroquant_config='zeroquant_config.json'
+#zeroquant_config='zeroquant_config.json'
 # Chatbot Simulation
 chat=true
 # Log
-logfile='logs/out.txt'
+logfile='logs/out_zeroquant.txt'
 # Analysis Tools
 analyze_stats=false
 stats_csv_path='cache/llama3.1-8b-instruct-w8a8zq.csv'
@@ -52,49 +57,50 @@ get_layerwise_distance=false
 
 for bits_a in 8
 do
-for bits_w in 8
-do
-for smoothquant in false
-do
-for gptq in false
-do
-CUDA_VISIBLE_DEVICES=$DEVICES python main.py \
-    --model_path $model_path \
-    --cache_dir $cache_dir \
-    --tasks $tasks \
-    --num_fewshot $num_fewshot \
-    --limit $limit \
-    --eval_ppl $eval_ppl \
-    --eval_ppl_seqlen $eval_ppl_seqlen \
-    --use_cuda_graph $use_cuda_graph \
-    --seed $seed \
-    --bits_a $bits_a \
-    --sym_a $sym_a \
-    --groupsize_a $groupsize_a \
-    --bits_w $bits_w \
-    --sym_w $sym_w \
-    --groupsize_w $groupsize_w \
-    --smoothquant $smoothquant \
-    --smoothquant_alpha $smoothquant_alpha \
-    --smoothquant_dataset $smoothquant_dataset \
-    --smoothquant_nsamples $smoothquant_nsamples \
-    --smoothquant_seqlen $smoothquant_seqlen \
-    --gptq $gptq \
-    --gptq_dataset $gptq_dataset \
-    --gptq_nsamples $gptq_nsamples \
-    --gptq_seqlen $gptq_seqlen \
-    --gptq_true_sequential $gptq_true_sequential \
-    --gptq_percdamp $gptq_percdamp \
-    --gptq_act_order $gptq_act_order \
-    --gptq_static_groups $gptq_static_groups \
-    --zeroquant $zeroquant \
-    --zeroquant_lkd $zeroquant_lkd \
-    --chat $chat \
-    --logfile $logfile \
-    --analyze_stats $analyze_stats \
-    --stats_csv_path $stats_csv_path \
-    --get_layerwise_distance $get_layerwise_distance
-done
-done
-done
+    for bits_w in 8
+    do
+        for smoothquant in false
+        do
+            for gptq in false
+            do
+            # modify nproc_per_node as needed
+            CUDA_VISIBLE_DEVICES=$DEVICES torchrun --nproc_per_node=$NUM_GPUS main.py \
+                --model_path $model_path \
+                --cache_dir $cache_dir \
+                --tasks $tasks \
+                --num_fewshot $num_fewshot \
+                --limit $limit \
+                --eval_ppl $eval_ppl \
+                --eval_ppl_seqlen $eval_ppl_seqlen \
+                --use_cuda_graph $use_cuda_graph \
+                --seed $seed \
+                --bits_a $bits_a \
+                --sym_a $sym_a \
+                --groupsize_a $groupsize_a \
+                --bits_w $bits_w \
+                --sym_w $sym_w \
+                --groupsize_w $groupsize_w \
+                --smoothquant $smoothquant \
+                --smoothquant_alpha $smoothquant_alpha \
+                --smoothquant_dataset $smoothquant_dataset \
+                --smoothquant_nsamples $smoothquant_nsamples \
+                --smoothquant_seqlen $smoothquant_seqlen \
+                --gptq $gptq \
+                --gptq_dataset $gptq_dataset \
+                --gptq_nsamples $gptq_nsamples \
+                --gptq_seqlen $gptq_seqlen \
+                --gptq_true_sequential $gptq_true_sequential \
+                --gptq_percdamp $gptq_percdamp \
+                --gptq_act_order $gptq_act_order \
+                --gptq_static_groups $gptq_static_groups \
+                --zeroquant $zeroquant \
+                --zeroquant_lkd $zeroquant_lkd \
+                --chat $chat \
+                --logfile $logfile \
+                --analyze_stats $analyze_stats \
+                --stats_csv_path $stats_csv_path \
+                --get_layerwise_distance $get_layerwise_distance
+            done
+        done
+    done
 done

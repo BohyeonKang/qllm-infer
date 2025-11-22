@@ -3,6 +3,9 @@
 export HF_HOME=/raid/hf_cache
 export HF_DATASETS_TRUST_REMOTE_CODE=1
 
+mkdir -p logs
+mkdir -p cache
+
 DEVICES=$1
 model_path=$2
 cache_dir='./cache'
@@ -38,7 +41,7 @@ gptq_static_groups=false
 # Chatbot Simulation
 chat=false
 # Log
-logfile='logs/out.txt'
+logfile='logs/out_gptq.txt'
 # Analysis Tools
 analyze_stats=false
 stats_csv_path='cache/llama3.1-8b-instruct-w8a8sq.csv'

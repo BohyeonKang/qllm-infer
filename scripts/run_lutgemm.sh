@@ -2,8 +2,14 @@
 
 export HF_HOME=/raid/hf_cache
 export HF_DATASETS_TRUST_REMOTE_CODE=1
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+
+mkdir -p logs
+mkdir -p cache
 
 DEVICES=$1
+NUM_GPUS=$(echo $DEVICES | tr -cd ',' | wc -c)
+NUM_GPUS=$((NUM_GPUS + 1))
 model_path=$2
 cache_dir='./cache'
 tasks=boolq,arc_challenge,piqa,winogrande,mmlu
@@ -51,9 +57,6 @@ round=$3 # alternating methods cycle
 chat=false
 get_layerwise_distance=false
 
-mkdir -p logs
-mkdir -p cache
-
 run_main_py() {
   local bits_a_local="$1"
   local bits_w_local="$2"
@@ -73,7 +76,7 @@ run_main_py() {
 
   # Run main.py in a subshell to prevent variable modifications
   (
-    CUDA_VISIBLE_DEVICES=$DEVICES python main.py \
+    CUDA_VISIBLE_DEVICES=$DEVICES torchrun --nproc_per_node=$NUM_GPUS main.py \
       --model_path "$model_path" \
       --cache_dir "$cache_dir" \
       --tasks "$tasks" \

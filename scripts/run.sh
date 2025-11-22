@@ -3,6 +3,9 @@
 export HF_HOME=/raid/hf_cache
 export HF_DATASETS_TRUST_REMOTE_CODE=1
 
+mkdir -p logs
+mkdir -p cache
+
 DEVICES=$1
 model_path=$2
 cache_dir='./cache'
@@ -46,47 +49,47 @@ get_layerwise_distance=false
 
 for bits_a in 16
 do
-for bits_w in 4
-do
-for smoothquant in $smoothquant
-do
-for gptq in $gptq
-do
-CUDA_VISIBLE_DEVICES=$DEVICES python main.py \
-    --model_path $model_path \
-    --cache_dir $cache_dir \
-    --tasks $tasks \
-    --num_fewshot $num_fewshot \
-    --limit $limit \
-    --eval_ppl $eval_ppl \
-    --eval_ppl_seqlen $eval_ppl_seqlen \
-    --use_cuda_graph $use_cuda_graph \
-    --seed $seed \
-    --bits_a $bits_a \
-    --sym_a $sym_a \
-    --groupsize_a $groupsize_a \
-    --bits_w $bits_w \
-    --sym_w $sym_w \
-    --groupsize_w $groupsize_w \
-    --smoothquant $smoothquant \
-    --smoothquant_alpha $smoothquant_alpha \
-    --smoothquant_dataset $smoothquant_dataset \
-    --smoothquant_nsamples $smoothquant_nsamples \
-    --smoothquant_seqlen $smoothquant_seqlen \
-    --gptq $gptq \
-    --gptq_dataset $gptq_dataset \
-    --gptq_nsamples $gptq_nsamples \
-    --gptq_seqlen $gptq_seqlen \
-    --gptq_true_sequential $gptq_true_sequential \
-    --gptq_percdamp $gptq_percdamp \
-    --gptq_act_order $gptq_act_order \
-    --gptq_static_groups $gptq_static_groups \
-    --chat $chat \
-    --logfile $logfile \
-    --analyze_stats $analyze_stats \
-    --stats_csv_path $stats_csv_path \
-    --get_layerwise_distance $get_layerwise_distance
-done
-done
-done
+    for bits_w in 4
+    do
+        for smoothquant in $smoothquant
+        do
+            for gptq in $gptq
+            do
+                CUDA_VISIBLE_DEVICES=$DEVICES python main.py \
+                    --model_path $model_path \
+                    --cache_dir $cache_dir \
+                    --tasks $tasks \
+                    --num_fewshot $num_fewshot \
+                    --limit $limit \
+                    --eval_ppl $eval_ppl \
+                    --eval_ppl_seqlen $eval_ppl_seqlen \
+                    --use_cuda_graph $use_cuda_graph \
+                    --seed $seed \
+                    --bits_a $bits_a \
+                    --sym_a $sym_a \
+                    --groupsize_a $groupsize_a \
+                    --bits_w $bits_w \
+                    --sym_w $sym_w \
+                    --groupsize_w $groupsize_w \
+                    --smoothquant $smoothquant \
+                    --smoothquant_alpha $smoothquant_alpha \
+                    --smoothquant_dataset $smoothquant_dataset \
+                    --smoothquant_nsamples $smoothquant_nsamples \
+                    --smoothquant_seqlen $smoothquant_seqlen \
+                    --gptq $gptq \
+                    --gptq_dataset $gptq_dataset \
+                    --gptq_nsamples $gptq_nsamples \
+                    --gptq_seqlen $gptq_seqlen \
+                    --gptq_true_sequential $gptq_true_sequential \
+                    --gptq_percdamp $gptq_percdamp \
+                    --gptq_act_order $gptq_act_order \
+                    --gptq_static_groups $gptq_static_groups \
+                    --chat $chat \
+                    --logfile $logfile \
+                    --analyze_stats $analyze_stats \
+                    --stats_csv_path $stats_csv_path \
+                    --get_layerwise_distance $get_layerwise_distance
+            done
+        done
+    done
 done

@@ -12,12 +12,12 @@ logging.basicConfig(level=logging.INFO)
 warnings.filterwarnings("ignore")
 
 def main(args):
+
     if args.llm_int8:
-        quantization_config = BitsAndBytesConfig(
-        load_in_8bit=True, 
-        )
+        quantization_config = BitsAndBytesConfig(load_in_8bit=True)
     else:
         quantization_config = None
+
     # Load Huggingface Model
     from utils.import_model import model_from_hf_path
     model = model_from_hf_path(args.model_path,
@@ -32,7 +32,8 @@ def main(args):
         from lib.smoothquant.get_smooth_model import get_smoothquant_model
         get_smoothquant_model(model, tokenizer, args)
 
-    if args.analyze_stats or args.get_layerwise_distance: # Dump reference weight
+    # Store Full-Precision Weights for Analysis
+    if args.analyze_stats or args.get_layerwise_distance:
         fp_state_dict = dict()
         for name, module in model.named_modules():
             if isinstance(module, torch.nn.Linear):
@@ -151,7 +152,7 @@ def main(args):
         niah_example(model, tokenizer)
     if args.eval_ppl:
         from utils.perplexity import eval_ppl
-        ppls = eval_ppl(model if args.llm_int8 else model.cuda(), tokenizer, args)
+        ppls = eval_ppl(model, tokenizer, args)
     if len(args.tasks) > 0:
         import lm_eval
         lm = lm_eval.models.huggingface.HFLM(
@@ -170,11 +171,13 @@ def main(args):
 
     if args.logfile != 'none':
         import json
+        final_log = {
+            "configuration": vars(args),
+            "perplexity_results": ppls, 
+            "task_results": results     
+        }
         with open(args.logfile, 'a') as file:
-            file.write(json.dumps(vars(args), indent=4) + '\n')
-            file.write(json.dumps(ppls, indent=4) + '\n')
-            file.write(json.dumps(results, indent=4) + '\n')
-            file.write('\n')
+            file.write(json.dumps(final_log, indent=4) + '\n')
     return
 
 if __name__ == '__main__':
@@ -208,6 +211,7 @@ if __name__ == '__main__':
     # ZeroQuant Configs
     parser.add_argument('--zeroquant', type=str2bool, default=False)
     parser.add_argument('--zeroquant_lkd', type=str2bool, default=False)
+    #parser.add_argument('--zeroquant_config', type=str, default='zeroquant_config.json')
     # GPTQ Configs
     parser.add_argument('--gptq', type=str2bool, default=False)
     parser.add_argument('--gptq_dataset', type=str, default='c4')
